@@ -273,7 +273,7 @@ final class EcosystemCatalog {
 				'label'           => '匿名使用情况统计',
 				'tier'            => 3,
 				'mode'            => 'experience',
-				'domains'         => array( 'stats.wenpai.net' ),
+				'domains'         => array( 'updates.wenpai.net' ),
 				'data_boundary'   => '不可逆站点哈希、插件与环境版本号及已启用功能标识（零域名、零邮箱、零 IP、零密钥）',
 				'disable_impact'  => '默认关闭（Opt-in），停用后不向统计节点发送任何周期性使用统计',
 				'default_enabled' => false,
