@@ -1,7 +1,7 @@
 <?php
 /**
  * W2-B contracts:
- *  - Vendored wenpai-admin-ui v0.16.1 + wenpai-plugin-core v0.1.0 kit + VENDOR_MANIFEST.sha256 present
+ *  - Vendored wenpai-admin-ui v0.17.0 + wenpai-plugin-core v0.2.0 kit + VENDOR_MANIFEST.sha256 present
  *  - Product CSS scoped to [data-wenpai-product="wei-alipay"], zero #3858e9 anywhere in product code
  *  - 2-mode brand palette preference (weixiaoduo default vs Alipay Blue #1677ff) stored in user_meta
  *  - Kit CSS never enqueued on WooCommerce wc-settings screens
@@ -20,9 +20,9 @@ $expect   = static function( $cond, $label ) use ( &$failures ) {
 
 $expect( file_exists( $root . '/lib/wenpai-admin-ui/VERSION' ), 'vendored wenpai-admin-ui VERSION exists' );
 $expect( file_exists( $root . '/lib/wenpai-admin-ui/VENDOR_MANIFEST.sha256' ), 'vendored wenpai-admin-ui VENDOR_MANIFEST.sha256 exists' );
-$expect( '0.16.1' === trim( (string) file_get_contents( $root . '/lib/wenpai-admin-ui/VERSION' ) ), 'vendored kit version is 0.16.1' );
+$expect( '0.17.0' === trim( (string) file_get_contents( $root . '/lib/wenpai-admin-ui/VERSION' ) ), 'vendored kit version is 0.17.0' );
 $expect( file_exists( $root . '/lib/wenpai-admin-ui/core/VERSION' ), 'vendored wenpai-plugin-core VERSION exists' );
-$expect( '0.1.0' === trim( (string) file_get_contents( $root . '/lib/wenpai-admin-ui/core/VERSION' ) ), 'vendored core version is 0.1.0' );
+$expect( '0.2.0' === trim( (string) file_get_contents( $root . '/lib/wenpai-admin-ui/core/VERSION' ) ), 'vendored core version is 0.2.0' );
 $expect( file_exists( $root . '/lib/wenpai-admin-ui/core/load.php' ), 'vendored wenpai-plugin-core load.php exists' );
 $main_php = (string) file_get_contents( $root . '/wei-alipay.php' );
 $expect( false !== strpos( $main_php, 'lib/wenpai-admin-ui/core/load.php' ), 'wei-alipay.php loads wenpai-plugin-core at top level' );

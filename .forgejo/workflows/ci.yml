@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  ci:
+    runs-on: linux-arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify PHP syntax sweep
+        run: |
+          php -v | head -n 1
+          count=$(find . \( -path ./vendor -o -path ./node_modules -o -path ./build -o -path ./dist -o -path ./.git \) -prune -o -name '*.php' -print | wc -l)
+          find . \( -path ./vendor -o -path ./node_modules -o -path ./build -o -path ./dist -o -path ./.git \) -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          echo "PASS php -l (${count} files)"
+
+      - name: Verify vendored wenpai-admin-ui dual-kernel integrity
+        run: |
+          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/VERSION)" = "0.17.0"
+          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/core/VERSION)" = "0.2.0"
+          (cd lib/wenpai-admin-ui && sha256sum -c VENDOR_MANIFEST.sha256 > /dev/null)
+          echo "PASS wenpai-admin-ui v0.17.0 + core v0.2.0 manifest verified"
+
+      - name: Tier-C brand color isolation lint
+        run: |
+          if [ -x "$HOME/bin/wenpai-admin-lint.py" ]; then
+            python3 "$HOME/bin/wenpai-admin-lint.py" --plugin-root . --tier C
+          else
+            python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path(".").resolve()
+          skip_dirs = {"node_modules", "vendor", ".git", "dist", "tests", "build"}
+          vendored = (root / "lib" / "wenpai-admin-ui").resolve()
+          findings = []
+          has_accent = False
+          for p in root.rglob("*"):
+              if not p.is_file() or p.suffix.lower() not in {".css", ".scss", ".php"}:
+                  continue
+              if skip_dirs.intersection(p.parts):
+                  continue
+              try:
+                  p.resolve().relative_to(vendored)
+                  continue
+              except ValueError:
+                  pass
+              text = p.read_text(errors="replace").lower()
+              if "3858e9" in text:
+                  findings.append(f"{p.relative_to(root)}: C plugin uses wenpai blue (#3858e9)")
+              if p.suffix.lower() in {".css", ".scss"} and "--wenpai-accent:" in text:
+                  has_accent = True
+          if not has_accent:
+              findings.append("missing scoped Weixiaoduo --wenpai-accent override")
+          if findings:
+              for f in findings:
+                  print("FAIL", f)
+              sys.exit(1)
+          print("PASS tier=C findings=0")
+          PY
+          fi
+
+      - name: Run offline contract and unit tests
+        run: ./scripts/tests/run-tests.sh all
