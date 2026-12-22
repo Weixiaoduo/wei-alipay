@@ -46,6 +46,9 @@ require_once WEI_ALIPAY_PLUGIN_PATH . 'inc/class-wei-alipay-features.php';
 if ( file_exists( WEI_ALIPAY_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php' ) ) {
 	require_once WEI_ALIPAY_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php';
 }
+if ( file_exists( WEI_ALIPAY_PLUGIN_PATH . 'lib/wenpai-admin-ui/core/load.php' ) ) {
+	require_once WEI_ALIPAY_PLUGIN_PATH . 'lib/wenpai-admin-ui/core/load.php';
+}
 require_once WEI_ALIPAY_PLUGIN_PATH . 'inc/class-wei-alipay-admin-ui.php';
 require_once WEI_ALIPAY_PLUGIN_PATH . 'inc/class-wei-alipay-shell.php';
 Wei_Alipay_Secret_Store::register();

@@ -14,6 +14,9 @@ parameters:
             - inc/modules/*/lib/*
             - inc/templates/*
             - inc/modules/*/templates/*
+    scanDirectories:
+        - lib/wenpai-admin-ui/php
+        - lib/wenpai-admin-ui/core
     scanFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
