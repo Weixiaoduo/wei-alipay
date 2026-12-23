@@ -566,6 +566,49 @@ add_action( 'admin_post_woo_alipay_ps_jobs_clear_old_failed', function() {
 } );
 
 // Export jobs CSV
+if ( ! function_exists( 'wei_alipay_ps_csv_escape_cell' ) ) {
+    /**
+     * Neutralize spreadsheet formula injection in exported CSV string cells.
+     *
+     * Prefixes values starting with =, +, -, @, tab, or carriage return with a
+     * single quote so Excel / LibreOffice / Sheets treat them as plain text.
+     *
+     * @param mixed $value Raw cell value.
+     * @return string
+     */
+    function wei_alipay_ps_csv_escape_cell( $value ) {
+        $str = (string) $value;
+        if ( '' !== $str && in_array( $str[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+            return "'" . $str;
+        }
+
+        return $str;
+    }
+}
+
+if ( ! function_exists( 'wei_alipay_ps_format_job_csv_row' ) ) {
+    /**
+     * Build a formula-safe CSV row for a profitsharing job record.
+     *
+     * @param array<string,mixed> $j Profitsharing job record.
+     * @return array<int,int|string>
+     */
+    function wei_alipay_ps_format_job_csv_row( array $j ) {
+        return array(
+            wei_alipay_ps_csv_escape_cell( $j['id'] ?? '' ),
+            (int) ( $j['order_id'] ?? 0 ),
+            wei_alipay_ps_csv_escape_cell( $j['phase'] ?? '' ),
+            wei_alipay_ps_csv_escape_cell( $j['status'] ?? '' ),
+            (int) ( $j['attempts'] ?? 0 ),
+            (int) ( $j['confirm_checks'] ?? 0 ),
+            wei_alipay_ps_csv_escape_cell( ! empty( $j['next_at'] ) ? gmdate( 'Y-m-d H:i:s', (int) $j['next_at'] ) : '' ),
+            wei_alipay_ps_csv_escape_cell( ! empty( $j['updated'] ) ? gmdate( 'Y-m-d H:i:s', (int) $j['updated'] ) : '' ),
+            wei_alipay_ps_csv_escape_cell( $j['reason'] ?? '' ),
+            wei_alipay_ps_csv_escape_cell( $j['last_error'] ?? '' ),
+        );
+    }
+}
+
 add_action( 'admin_post_woo_alipay_ps_jobs_export', function() {
     if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_alipay_profitsharing' ) ) {
         wp_die( esc_html__( 'You are not allowed to do this.', 'wei-alipay' ) );
@@ -593,18 +636,7 @@ add_action( 'admin_post_woo_alipay_ps_jobs_export', function() {
     $out = fopen( 'php://output', 'w' );
     fputcsv( $out, array( 'id', 'order_id', 'phase', 'status', 'attempts', 'confirm_checks', 'next_at', 'updated', 'reason', 'last_error' ) );
     foreach ( $jobs as $j ) {
-        fputcsv( $out, array(
-            (string) ( $j['id'] ?? '' ),
-            (int) ( $j['order_id'] ?? 0 ),
-            (string) ( $j['phase'] ?? '' ),
-            (string) ( $j['status'] ?? '' ),
-            (int) ( $j['attempts'] ?? 0 ),
-            (int) ( $j['confirm_checks'] ?? 0 ),
-            ( ! empty( $j['next_at'] ) ? gmdate( 'Y-m-d H:i:s', (int) $j['next_at'] ) : '' ),
-            ( ! empty( $j['updated'] ) ? gmdate( 'Y-m-d H:i:s', (int) $j['updated'] ) : '' ),
-            (string) ( $j['reason'] ?? '' ),
-            (string) ( $j['last_error'] ?? '' ),
-        ) );
+        fputcsv( $out, wei_alipay_ps_format_job_csv_row( is_array( $j ) ? $j : array() ) );
     }
     fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- authorized CSV response stream is not a filesystem write.
     exit;
