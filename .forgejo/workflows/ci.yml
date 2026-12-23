@@ -22,10 +22,10 @@ jobs:
 
       - name: Verify vendored wenpai-admin-ui dual-kernel integrity
         run: |
-          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/VERSION)" = "0.17.0"
-          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/core/VERSION)" = "0.2.0"
+          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/VERSION)" = "0.18.0"
+          test "$(tr -d '[:space:]' < lib/wenpai-admin-ui/core/VERSION)" = "0.3.0"
           (cd lib/wenpai-admin-ui && sha256sum -c VENDOR_MANIFEST.sha256 > /dev/null)
-          echo "PASS wenpai-admin-ui v0.17.0 + core v0.2.0 manifest verified"
+          echo "PASS wenpai-admin-ui v0.18.0 + core v0.3.0 manifest verified"
 
       - name: Tier-C brand color isolation lint
         run: |
