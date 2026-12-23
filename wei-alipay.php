@@ -13,6 +13,7 @@
 * WC requires at least: 8.3
 * Requires PHP: 7.4
 * Requires at least: 6.6
+* Tested up to: 7.2
 * Requires Plugins: woocommerce
 * License: GPLv3
 * License URI: https://www.gnu.org/licenses/gpl-3.0.html
