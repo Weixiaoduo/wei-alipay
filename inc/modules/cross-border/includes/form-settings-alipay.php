@@ -29,14 +29,17 @@ return array(
     'partner_id' => array(
         'title'       => __('Alipay Partner ID (PID)', 'wei-alipay'),
         'type'        => 'text',
-        'description' => __('Please enter the 16 characters partner ID (PID) assigned by Alipay when you signup your Alipay account.<br />If you don\'t have one, you can signup an Alipay account with Cross Border Online Payment at <a href="https://global.alipay.com/products/online" target="_blank">https://global.alipay.com/products/online</a>.', 'wei-alipay'),
+        'description' => __('Please enter the 16 characters partner ID (PID) assigned by Alipay when you signup your Alipay account.<br />If you don\'t have one, you can signup an Alipay account with Cross Border Online Payment at <a href="https://global.alipay.com/products/online" target="_blank" rel="noopener noreferrer">https://global.alipay.com/products/online</a>.', 'wei-alipay'),
         'css'         => 'width:400px'
     ),
     'secure_key' => array(
-        'title'       => __('Alipay Security Code/Key', 'wei-alipay'),
-        'type'        => 'password',
-        'description' => __('Please enter the 32 characters Security Code(Or Security Key) assigned by Alipay when you opened your Alipay account. <br />This security code is also known as "Security Key for the MD5 signature mechanism"', 'wei-alipay'),
-        'css'         => 'width:400px'
+        'title'             => __('Alipay Security Code/Key', 'wei-alipay'),
+        'type'              => 'password',
+        'description'       => __('Please enter the 32 characters Security Code(Or Security Key) assigned by Alipay when you opened your Alipay account. <br />This security code is also known as "Security Key for the MD5 signature mechanism"', 'wei-alipay'),
+        'css'               => 'width:400px',
+        'custom_attributes' => array(
+            'data-wenpai-secret' => '1',
+        ),
     ),
 
     'account_type' => array(
@@ -66,7 +69,7 @@ return array(
         'type'      => 'checkbox',
         'label'     => __('Enable Alipay sandbox', 'wei-alipay'),
         'default'   => 'no',
-        'description' => __('By setting Alipay in sandbox mode allows you to make FREE test transaction to check if this plugin and your Alipay account are both setup correctly. Please refer Alipay <a href="https://global.alipay.com/service/sandbox/1" target="_blank">Sandbox Document</a> for more detail.', 'wei-alipay')
+        'description' => __('By setting Alipay in sandbox mode allows you to make FREE test transaction to check if this plugin and your Alipay account are both setup correctly. Please refer Alipay <a href="https://global.alipay.com/service/sandbox/1" target="_blank" rel="noopener noreferrer">Sandbox Document</a> for more detail.', 'wei-alipay')
     ),
     'debug' => array(
         'title'       => __('Debug Log', 'wei-alipay'),

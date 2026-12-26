@@ -170,7 +170,7 @@ final class Wei_Alipay_Account_Client {
 			wp_die( esc_html__( 'You do not have permission to complete Wei Alipay connection.', 'wei-alipay' ) );
 		}
 
-		$account_page = admin_url( 'admin.php?page=wei-alipay&view=account' );
+		$account_page = Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth/PKCE callback validated by single-use state transient below.
 		$error = isset( $_GET['error'] ) ? sanitize_key( wp_unslash( $_GET['error'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- OAuth/PKCE callback validated by single-use state transient below.
@@ -250,7 +250,7 @@ final class Wei_Alipay_Account_Client {
 
 		// Require explicit confirmation checkbox when submitted via the gated POST form.
 		if ( 'POST' === strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) && empty( $_POST['confirm_disconnect'] ) ) {
-			wp_safe_redirect( add_query_arg( 'wei_alipay_connect', 'confirm_required', admin_url( 'admin.php?page=wei-alipay&view=account' ) ) );
+			wp_safe_redirect( add_query_arg( 'wei_alipay_connect', 'confirm_required', Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) ) ) );
 			exit;
 		}
 
@@ -269,7 +269,7 @@ final class Wei_Alipay_Account_Client {
 		}
 
 		self::clear_local_connection();
-		wp_safe_redirect( add_query_arg( 'wei_alipay_connect', 'disconnected', admin_url( 'admin.php?page=wei-alipay&view=account' ) ) );
+		wp_safe_redirect( add_query_arg( 'wei_alipay_connect', 'disconnected', Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) ) ) );
 		exit;
 	}
 
@@ -284,7 +284,7 @@ final class Wei_Alipay_Account_Client {
 
 		$result = self::refresh_status();
 		$flag   = is_wp_error( $result ) ? 'refresh_failed' : ( $result ? 'refreshed' : 'disconnected' );
-		wp_safe_redirect( add_query_arg( 'wei_alipay_connect', $flag, admin_url( 'admin.php?page=wei-alipay&view=account' ) ) );
+		wp_safe_redirect( add_query_arg( 'wei_alipay_connect', $flag, Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) ) ) );
 		exit;
 	}
 

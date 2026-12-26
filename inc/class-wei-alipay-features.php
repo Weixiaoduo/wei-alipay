@@ -314,6 +314,7 @@ class Wei_Alipay_Features {
 		self::clear_disabled_schedules( $old, $new );
 
 		$view = 'payment' === $group ? 'payments' : 'operations';
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		wp_safe_redirect( add_query_arg( array( 'page' => 'wei-alipay', 'view' => $view, 'features-updated' => '1' ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
@@ -464,6 +465,7 @@ class Wei_Alipay_Features {
 		echo '<nav class="nav-tab-wrapper wei-alipay-tabs" aria-label="' . esc_attr__( 'Wei Alipay sections', 'wei-alipay' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$class = $active === $key ? 'nav-tab nav-tab-active' : 'nav-tab';
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$url = add_query_arg( array( 'page' => 'wei-alipay', 'view' => $key ), admin_url( 'admin.php' ) );
 			echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '"' . ( $active === $key ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
@@ -506,18 +508,23 @@ class Wei_Alipay_Features {
 		$activity_total = absint( $activity['paid'] ) + absint( $activity['failed'] );
 		$attention = array();
 		if ( 'unreadable' === $secret_health['status'] ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$attention[] = array( __( 'The stored private key cannot be decrypted. Payments must remain disabled until the encryption key is restored.', 'wei-alipay' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' ), __( 'Review key health', 'wei-alipay' ) );
 		}
 		if ( ! $payment_ready ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$attention[] = array( __( 'Complete gateway setup before accepting live payments.', 'wei-alipay' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' ), __( 'Open gateway settings', 'wei-alipay' ) );
 		}
 		if ( 'connected' !== $account['status'] ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$attention[] = array( __( 'Connect a Weixiaoduo account to enable optional payment methods. The main Alipay gateway works without a connection.', 'wei-alipay' ), add_query_arg( array( 'page' => 'wei-alipay', 'view' => 'account' ), admin_url( 'admin.php' ) ), __( 'Open account', 'wei-alipay' ) );
 		}
 		if ( $failed_webhooks || false === $last_webhook_success ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$attention[] = array( __( 'Some recent payment callbacks need review.', 'wei-alipay' ), admin_url( 'admin.php?page=wei-alipay-webhooks&status=failed' ), __( 'Open callback logs', 'wei-alipay' ) );
 		}
 		if ( $main_active && ( ! $order_query_scheduled || ! $timeout_scheduled ) ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$attention[] = array( __( 'Some payment recovery tasks are not scheduled.', 'wei-alipay' ), admin_url( 'admin.php?page=wc-status&tab=action-scheduler' ), __( 'Open scheduled actions', 'wei-alipay' ) );
 		}
 		if ( $update_available ) {
@@ -529,7 +536,9 @@ class Wei_Alipay_Features {
 		$attention_status = $attention_count ? sprintf( _n( '%d issue', '%d issues', $attention_count, 'wei-alipay' ), $attention_count ) : __( 'No local issues', 'wei-alipay' );
 
 		echo '<div class="wei-alipay-summary-grid">';
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		self::summary_card( __( 'Payment status', 'wei-alipay' ), $payment_ready ? __( 'Ready to accept payments', 'wei-alipay' ) : __( 'Action needed', 'wei-alipay' ), $payment_ready ? 'success' : 'warning', $payment_ready ? __( 'Gateway credentials and security checks passed.', 'wei-alipay' ) : __( 'Complete the blocking gateway checks before accepting live payments.', 'wei-alipay' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' ), __( 'Open gateway settings', 'wei-alipay' ) );
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		self::summary_card( __( 'Weixiaoduo account', 'wei-alipay' ), $account['status_label'], $account['status_class'], __( 'Connection identifies this site. It does not license the main gateway.', 'wei-alipay' ), add_query_arg( array( 'page' => 'wei-alipay', 'view' => 'account' ), admin_url( 'admin.php' ) ), __( 'Open account', 'wei-alipay' ) );
 		self::summary_card( __( 'Needs attention', 'wei-alipay' ), $attention_status, $attention_count ? 'warning' : 'success', $attention_count ? __( 'Up to three setup issues are listed below.', 'wei-alipay' ) : __( 'No blocking setup issues were found.', 'wei-alipay' ), $attention_count ? '#wei-alipay-attention' : '#wei-alipay-diagnostics', $attention_count ? __( 'View issues', 'wei-alipay' ) : __( 'View details', 'wei-alipay' ) );
 		echo '</div>';
@@ -550,6 +559,7 @@ class Wei_Alipay_Features {
 		self::overview_status_row( __( 'Private key protection', 'wei-alipay' ), self::secret_protection_label( $secret_health ), self::secret_protection_class( $secret_health ) );
 		self::overview_status_row( __( 'Store currency', 'wei-alipay' ), $currency ? strtoupper( (string) $currency ) : __( 'Unknown', 'wei-alipay' ), $currency_ready ? 'success' : 'warning' );
 		self::overview_status_row( __( 'Secure callback URL', 'wei-alipay' ), $site_secure ? __( 'HTTPS', 'wei-alipay' ) : __( 'HTTPS required', 'wei-alipay' ), $site_secure ? 'success' : 'warning' );
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		echo '</div><a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' ) ) . '">' . esc_html__( 'Open gateway settings', 'wei-alipay' ) . '</a></div></details>';
 
 		$last_error_code = (string) $health['webhook']['last_error_code'];
@@ -560,15 +570,17 @@ class Wei_Alipay_Features {
 		self::overview_status_row( __( 'Unresolved callback failures', 'wei-alipay' ), number_format_i18n( $failed_webhooks ), $failed_webhooks ? 'warning' : 'light' );
 		self::overview_status_row( __( 'Last pending-order check', 'wei-alipay' ), self::job_status_label( $health['jobs']['order_query'], $order_query_scheduled ), $order_query_scheduled ? 'light' : ( $main_active ? 'warning' : 'light' ) );
 		self::overview_status_row( __( 'Last timeout check', 'wei-alipay' ), self::job_status_label( $health['jobs']['timeout'], $timeout_scheduled ), $timeout_scheduled ? 'light' : ( $main_active ? 'warning' : 'light' ) );
-		echo '</div><a href="' . esc_url( admin_url( 'admin.php?page=wei-alipay-webhooks' ) ) . '">' . esc_html__( 'Open callback logs', 'wei-alipay' ) . '</a></div></details>';
+		echo '</div><a href="' . esc_url( Wei_Alipay_Shell::page_url( 'wei-alipay-webhooks' ) ) . '">' . esc_html__( 'Open callback logs', 'wei-alipay' ) . '</a></div></details>';
 
 		echo '<details class="wei-alipay-disclosure wei-alipay-overview-disclosure"><summary><span>' . esc_html__( 'Compatibility and diagnostics', 'wei-alipay' ) . '</span>' . wp_kses_post( self::status_chip( $blocks_loaded ? __( 'Integration loaded', 'wei-alipay' ) : __( 'Not loaded', 'wei-alipay' ), $blocks_loaded ? 'light' : 'warning' ) ) . '</summary><div><div class="wei-alipay-overview-list">';
 		self::overview_status_row( __( 'Order storage', 'wei-alipay' ), $hpos_enabled ? __( 'HPOS enabled', 'wei-alipay' ) : __( 'WordPress posts mode', 'wei-alipay' ), 'light' );
 		self::overview_status_row( __( 'Checkout Blocks', 'wei-alipay' ), $blocks_loaded ? __( 'Integration loaded', 'wei-alipay' ) : __( 'Not loaded', 'wei-alipay' ), $blocks_loaded ? 'success' : 'warning' );
 		self::overview_status_row( __( 'Software versions', 'wei-alipay' ), self::version_summary(), 'light' );
 		self::overview_status_row( __( 'Plugin update', 'wei-alipay' ), $update_available ? __( 'Update available', 'wei-alipay' ) : __( 'No pending update', 'wei-alipay' ), $update_available ? 'warning' : 'light' );
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		echo '</div><a href="' . esc_url( admin_url( 'admin.php?page=wc-status' ) ) . '">' . esc_html__( 'Open WooCommerce status', 'wei-alipay' ) . '</a></div></details>';
 
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		$orders_url = $hpos_enabled ? admin_url( 'admin.php?page=wc-orders' ) : admin_url( 'edit.php?post_type=shop_order' );
 		echo '<details class="wei-alipay-disclosure wei-alipay-overview-disclosure"><summary><span>' . esc_html__( 'Payment activity in the last 7 days', 'wei-alipay' ) . '</span>' . wp_kses_post( self::status_chip( $activity_total ? __( 'Events recorded', 'wei-alipay' ) : __( 'No payment sample recorded', 'wei-alipay' ), 'light' ) ) . '</summary><div><p>' . esc_html__( 'Counts successful, failed and refunded payments from this plugin only. Amounts and customer data are not stored.', 'wei-alipay' ) . '</p><div class="wei-alipay-overview-list">';
 		self::overview_status_row( __( 'Activity sample', 'wei-alipay' ), $activity_total ? __( 'Events recorded', 'wei-alipay' ) : __( 'No payment sample recorded', 'wei-alipay' ), $activity_total ? 'success' : 'light' );
@@ -1039,9 +1051,11 @@ class Wei_Alipay_Features {
 
 	private static function configuration_url( $feature ) {
 		if ( ! empty( $feature['settings_section'] ) ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			return admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . rawurlencode( $feature['settings_section'] ) );
 		}
 		if ( ! empty( $feature['page'] ) ) {
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			return admin_url( 'admin.php?page=' . rawurlencode( $feature['page'] ) );
 		}
 		return '';

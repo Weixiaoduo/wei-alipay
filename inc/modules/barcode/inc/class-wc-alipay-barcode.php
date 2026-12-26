@@ -173,8 +173,12 @@ class WC_Alipay_Barcode_Pay extends WC_Payment_Gateway {
             }
         }
         if ( is_wp_error( $result ) ) {
-            wc_add_notice( $result->get_error_message(), 'error' );
-            return array( 'result' => 'failure', 'messages' => $result->get_error_message() );
+            if ( function_exists( 'wc_get_logger' ) ) {
+                wc_get_logger()->error( 'Barcode charge failed: ' . $result->get_error_message(), array( 'source' => 'alipay-barcode' ) );
+            }
+            $safe_msg = __( '暂时无法完成条码扣款，请核对付款码后重试。', 'wei-alipay' );
+            wc_add_notice( $safe_msg, 'error' );
+            return array( 'result' => 'failure', 'messages' => $safe_msg );
         }
 
         // 成功或等待中，统一跳转收款完成页，由异步通知/人工刷新完成状态

@@ -304,6 +304,9 @@ class WC_Alipay extends WC_Payment_Gateway
                 'css' => 'min-height: 120px;',
                 'placeholder' => 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC...',
                 'desc_tip' => false,
+                'custom_attributes' => array(
+                    'data-wenpai-secret' => '1',
+                ),
             ),
             'app_public_cert' => array(
                 'title' => __( 'Application public key certificate (PEM)', 'wei-alipay'),
@@ -974,6 +977,7 @@ class WC_Alipay extends WC_Payment_Gateway
         // translators: %1$s is the URL of the link and %2$s is the currency name
         $message .= __(' Please <a href="%1$s">set the %2$s against the Chinese Yuan exchange rate</a>.', 'wei-alipay');
 
+        // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
         $page = 'admin.php?page=wc-settings&tab=checkout&section=alipay#woocommerce_alipay_exchange_rate';
         $url = admin_url($page);
 
@@ -1101,7 +1105,7 @@ class WC_Alipay extends WC_Payment_Gateway
     {
         echo '<h3>' . esc_html(__('Wei Alipay Payment Gateway', 'wei-alipay'));
         if ( function_exists( 'wc_back_link' ) ) {
-            wc_back_link( __( 'Return to Wei Alipay', 'wei-alipay' ), admin_url( 'admin.php?page=wei-alipay&view=payments' ) );
+            wc_back_link( __( 'Return to Wei Alipay', 'wei-alipay' ), Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'payments' ) ) );
         }
         echo '</h3>';
         echo '<p>' . esc_html(__('Alipay is a simple, secure and fast online payment method.', 'wei-alipay')) . '</p>';
@@ -1373,12 +1377,13 @@ class WC_Alipay extends WC_Payment_Gateway
             );
             
         } catch (Exception $e) {
-            wc_add_notice($e->getMessage(), 'error');
             $this->log('Payment processing error: ' . $e->getMessage());
+            $safe_message = __('暂时无法发起支付宝付款，请稍后重试或联系商家。', 'wei-alipay');
+            wc_add_notice($safe_message, 'error');
             
             return array(
                 'result' => 'failure',
-                'messages' => $e->getMessage(),
+                'messages' => $safe_message,
             );
         }
     }

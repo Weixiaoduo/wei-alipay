@@ -378,6 +378,7 @@ class Wei_Alipay_Cross_Border_Gateway extends WC_Payment_Gateway {
     public function admin_options() {
 
         ?>
+        // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
         <h3><?php esc_html_e( 'Alipay Cross Border', 'wei-alipay' ); ?><?php if ( function_exists( 'wc_back_link' ) ) { wc_back_link( __( 'Return to payments', 'wei-alipay' ), admin_url( 'admin.php?page=wc-settings&tab=checkout' ) ); } ?></h3>
         <p><?php esc_html_e( 'Alipay is a simple, secure and fast online payment method, customer can pay via debit card, credit card or alipay balance.', 'wei-alipay' ); ?></p>
         <section class="wei-alipay-settings-notices" aria-label="<?php esc_attr_e( 'Gateway notifications', 'wei-alipay' ); ?>">

@@ -91,7 +91,7 @@ class WC_Alipay_Subscriptions {
 
         if ( is_wp_error( $result ) ) {
             /* translators: %s: error message */
-            $renewal_order->add_order_note( sprintf( __( '自动代扣失败：%s', 'wei-alipay' ), $result->get_error_message() ) );
+            $renewal_order->add_order_note( sprintf( __( '自动代扣失败（错误码：%s），详情请见日志。', 'wei-alipay' ), $result->get_error_code() ) );
             $logger->log( 'error', 'Auto debit failed for order #' . $renewal_order->get_id() . ' - ' . $result->get_error_message(), array_merge( $context, array( 'order_id' => $renewal_order->get_id() ) ) );
             // Schedule retry according to plan
             $this->maybe_schedule_retry( $renewal_order );
@@ -170,7 +170,7 @@ class WC_Alipay_Subscriptions {
         $result = WC_Alipay_Subscriptions_Charge::charge_with_agreement( $order, $amount, $agreement_no, $product_code );
         if ( is_wp_error( $result ) ) {
             /* translators: %s: error message */
-            $order->add_order_note( sprintf( __( '自动代扣重试失败：%s', 'wei-alipay' ), $result->get_error_message() ) );
+            $order->add_order_note( sprintf( __( '自动代扣重试失败（错误码：%s），详情请见日志。', 'wei-alipay' ), $result->get_error_code() ) );
             wc_get_logger()->log( 'warning', 'Auto debit retry failed', array( 'source' => 'alipay-subscriptions', 'order_id' => $order->get_id(), 'error' => $result->get_error_message() ) );
             $this->maybe_schedule_retry( $order );
             return;

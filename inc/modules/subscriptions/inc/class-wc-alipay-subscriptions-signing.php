@@ -214,7 +214,7 @@ class WC_Alipay_Subscriptions_Signing {
                             $order->add_order_note( sprintf( __( '首单签约并扣款成功 - 交易号: %s', 'wei-alipay' ), $charge['trade_no'] ) );
                         } else {
                             /* translators: %s: error message */
-                            $order->add_order_note( sprintf( __( '首单签约完成，但扣款失败：%s', 'wei-alipay' ), $charge->get_error_message() ) );
+                            $order->add_order_note( sprintf( __( '首单签约完成，但扣款失败（错误码：%s），详情请见日志。', 'wei-alipay' ), $charge->get_error_code() ) );
                         }
                     }
                 } finally {

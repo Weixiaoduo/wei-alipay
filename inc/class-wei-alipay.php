@@ -251,15 +251,31 @@ class Wei_Alipay {
     }
 
     public function add_admin_pages() {
-        add_menu_page(
-            __( 'Wei Alipay', 'wei-alipay' ),
-            __( 'Wei Alipay', 'wei-alipay' ),
-            'manage_woocommerce',
-            'wei-alipay',
-            array( $this, 'render_admin_overview_page' ),
-            'dashicons-money-alt',
-            56
-        );
+        if ( class_exists( 'Wenpai_Admin_Menu' ) ) {
+            Wenpai_Admin_Menu::register(
+                array(
+                    'slug'       => 'wei-alipay',
+                    'label'      => __( 'Wei Alipay', 'wei-alipay' ),
+                    'title'      => __( 'Wei Alipay', 'wei-alipay' ),
+                    'capability' => 'manage_woocommerce',
+                    'render'     => array( $this, 'render_admin_overview_page' ),
+                    'top_level'  => true,
+                    'icon'       => 'dashicons-money-alt',
+                    'position'   => 56,
+                )
+            );
+        } else {
+            // wenpai-lint-disable-next-line -- fallback when kit menu class is unavailable
+            add_menu_page(
+                __( 'Wei Alipay', 'wei-alipay' ),
+                __( 'Wei Alipay', 'wei-alipay' ),
+                'manage_woocommerce',
+                'wei-alipay',
+                array( $this, 'render_admin_overview_page' ),
+                'dashicons-money-alt',
+                56
+            );
+        }
 
         add_submenu_page(
             'wei-alipay',
@@ -450,6 +466,7 @@ class Wei_Alipay {
 	}
 
 	public function plugin_edit_link( $links ) {
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		$url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' );
 
 		return array_merge(

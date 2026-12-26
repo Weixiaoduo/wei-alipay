@@ -111,6 +111,7 @@ class WC_Alipay_Fund_Auth extends WC_Payment_Gateway {
     public function admin_options() {
         echo '<h3>' . esc_html( $this->method_title );
         if ( function_exists( 'wc_back_link' ) ) {
+            // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
             wc_back_link( __( 'Return to payments', 'wei-alipay' ), admin_url( 'admin.php?page=wc-settings&tab=checkout' ) );
         }
         echo '</h3>';
@@ -434,9 +435,10 @@ class WC_Alipay_Fund_Auth extends WC_Payment_Gateway {
         // Execute real Alipay fund freeze in both sandbox (openapi.alipaydev.com) and production.
         $freeze = $this->freeze_funds( $order, $amount );
         if ( is_wp_error( $freeze ) ) {
-            wc_add_notice( $freeze->get_error_message(), 'error' );
             self::log_msg( 'Freeze failed', 'error', array( 'order_id' => $order_id, 'error' => $freeze->get_error_message() ) );
-            return array( 'result' => 'failure', 'messages' => $freeze->get_error_message() );
+            $safe_msg = __( '暂时无法完成资金授权，请稍后重试。', 'wei-alipay' );
+            wc_add_notice( $safe_msg, 'error' );
+            return array( 'result' => 'failure', 'messages' => $safe_msg );
         }
         /* translators: %1$s: authorization number. %2$.2f: frozen amount. */
         $order->add_order_note( sprintf( __( 'Fund authorized: AUTH %1$s Frozen %2$.2f', 'wei-alipay' ), $freeze['auth_no'] ?? '-', $amount ) );

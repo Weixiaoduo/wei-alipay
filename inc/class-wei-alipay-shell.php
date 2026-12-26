@@ -1,6 +1,6 @@
 <?php
 /**
- * Wei Alipay 4.1 administration shell built on vendored wenpai-admin-ui v0.13.8
+ * Wei Alipay 4.1 administration shell built on vendored wenpai-admin-ui v0.19.0
  * with scoped Weixiaoduo brand tokens and optional Alipay platform palette toggle.
  *
  * @package WeiAlipay
@@ -60,6 +60,7 @@ final class Wei_Alipay_Shell {
 					'view'            => $return_view,
 					'palette-updated' => '1',
 				),
+				// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 				admin_url( 'admin.php' )
 			)
 		);
@@ -90,16 +91,35 @@ final class Wei_Alipay_Shell {
 		add_filter(
 			'admin_body_class',
 			static function( $classes ) use ( $palette_class ) {
-				return trim( (string) $classes . ' ' . $palette_class );
+				return trim( (string) $classes . ' weixiaoduo-admin-page ' . $palette_class );
 			}
 		);
+
+		$theme_deps = array( Wenpai_Admin_Loader::STYLE_HANDLE . '-wp' );
+		$theme_file = WEI_ALIPAY_PLUGIN_PATH . 'lib/wenpai-admin-ui/css/wenpai-theme-weixiaoduo.css';
+		if ( file_exists( $theme_file ) ) {
+			wp_enqueue_style(
+				'wenpai-theme-weixiaoduo',
+				WEI_ALIPAY_PLUGIN_URL . 'lib/wenpai-admin-ui/css/wenpai-theme-weixiaoduo.css',
+				$theme_deps,
+				(string) filemtime( $theme_file )
+			);
+			$platform_css = '[data-wei-palette="platform"] .wenpai-app[data-wenpai-product="wei-alipay"],'
+				. '[data-wei-palette="platform"] .wenpai-native[data-wenpai-product="wei-alipay"],'
+				. 'body.wei-alipay-admin.wei-palette-platform .wenpai-app[data-wenpai-product="wei-alipay"]{'
+				. '--wenpai-accent:#1677ff;--wenpai-accent-hover:#0958d9;--wenpai-accent-soft:#f0f7ff;'
+				. '--wenpai-accent-line:#bae0ff;--wenpai-ad-soft:#f0f7ff;--wenpai-switch-on:#1677ff;'
+				. '--wenpai-switch-on-hover:#0958d9;--wenpai-focus-color:#1677ff;--wenpai-focus-halo:#f0f7ff;}';
+			wp_add_inline_style( 'wenpai-theme-weixiaoduo', $platform_css );
+			$theme_deps[] = 'wenpai-theme-weixiaoduo';
+		}
 
 		$overlay = WEI_ALIPAY_PLUGIN_PATH . 'css/admin/wei-alipay-shell.css';
 		if ( file_exists( $overlay ) ) {
 			wp_enqueue_style(
 				'wei-alipay-shell',
 				WEI_ALIPAY_PLUGIN_URL . 'css/admin/wei-alipay-shell.css',
-				array( Wenpai_Admin_Loader::STYLE_HANDLE . '-wp' ),
+				$theme_deps,
 				(string) filemtime( $overlay )
 			);
 		}
@@ -140,10 +160,10 @@ final class Wei_Alipay_Shell {
 				'slug'               => 'wei-alipay',
 				'name'               => 'Wei Alipay',
 				'mark_html'          => self::brand_mark_svg(),
-				'home_url'           => admin_url( 'admin.php?page=wei-alipay&view=overview' ),
+				'home_url'           => Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'overview' ) ),
 				'tabs'               => self::shell_tabs(),
 				'current'            => $current,
-				'help_url'           => admin_url( 'admin.php?page=wei-alipay&view=help' ),
+				'help_url'           => Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'help' ) ),
 				'help_label'         => __( '帮助', 'wei-alipay' ),
 				'help_icon_html'     => Wenpai_Admin_Icons::svg( 'help' ),
 				'feedback_url'       => 'https://www.weixiaoduo.com/support',
@@ -233,9 +253,10 @@ final class Wei_Alipay_Shell {
 		$activity     = (array) ( $ctx['activity'] ?? array() );
 		$secret       = (array) ( $ctx['secret_health'] ?? array() );
 		$sdk_count    = self::count_sdk_files();
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		$main_url     = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' );
-		$payments_url = admin_url( 'admin.php?page=wei-alipay&view=payments' );
-		$account_url  = admin_url( 'admin.php?page=wei-alipay&view=account' );
+		$payments_url = Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'payments' ) );
+		$account_url  = Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) );
 
 		$active_methods = array();
 		if ( $main_active ) {
@@ -259,7 +280,7 @@ final class Wei_Alipay_Shell {
 				array(
 					'icon_html' => Wenpai_Admin_Icons::svg( 'shield-check' ),
 					'title'     => __( '完成主网关密钥配置即可开始收款', 'wei-alipay' ),
-					'desc'      => __( '前往 WooCommerce 付款设置填入 AppID、应用私钥与支付宝公钥，私钥将自动以 AES-256-GCM 加密保存。', 'wei-alipay' ),
+					'desc'      => __( '在 WooCommerce 付款设置填入 AppID、应用私钥与支付宝公钥，私钥将自动以 AES-256-GCM 加密保存。', 'wei-alipay' ),
 					'actions'   => array(
 						array(
 							'label'   => __( '配置主网关', 'wei-alipay' ),
@@ -325,7 +346,7 @@ final class Wei_Alipay_Shell {
 		$is_cert     = 'cert' === ( $cert_health['mode'] ?? 'public_key' );
 		$cred_tone   = ! $secret_ok ? 'warn' : ( $is_cert && 'ok' !== ( $cert_health['status'] ?? 'ok' ) ? ( 'bad' === $cert_health['status'] ? 'bad' : 'warn' ) : '' );
 		$cred_val    = ! $secret_ok ? __( '待配置', 'wei-alipay' ) : ( $is_cert && 'bad' === ( $cert_health['status'] ?? '' ) ? __( '证书异常', 'wei-alipay' ) : ( $is_cert && 'missing' === ( $cert_health['status'] ?? '' ) ? __( '待补证书', 'wei-alipay' ) : __( '正常', 'wei-alipay' ) ) );
-		$cred_sub    = ! $secret_ok ? __( '前往主网关填入密钥', 'wei-alipay' ) : ( $is_cert && '' !== (string) ( $cert_health['detail'] ?? '' ) ? (string) $cert_health['detail'] : __( '已加密存储，不回显明文', 'wei-alipay' ) );
+		$cred_sub    = ! $secret_ok ? __( '在主网关填入密钥', 'wei-alipay' ) : ( $is_cert && '' !== (string) ( $cert_health['detail'] ?? '' ) ? (string) $cert_health['detail'] : __( '已加密存储，不回显明文', 'wei-alipay' ) );
 		Wenpai_Admin_UI::metric_tiles(
 			array(
 				'items' => array(
@@ -381,7 +402,7 @@ final class Wei_Alipay_Shell {
 				'head_actions_html' => Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '回调日志', 'wei-alipay' ),
-						'href'    => admin_url( 'admin.php?page=wei-alipay-webhooks' ),
+						'href'    => Wei_Alipay_Shell::page_url( 'wei-alipay-webhooks' ),
 						'variant' => 'ghost',
 					)
 				),
@@ -422,7 +443,7 @@ final class Wei_Alipay_Shell {
 				'actions' => array(
 					array(
 						'label' => __( '进入对账', 'wei-alipay' ),
-						'href'  => admin_url( 'admin.php?page=wei-alipay-reconcile-pro' ),
+						'href'  => Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro' ),
 					),
 				),
 			)
@@ -458,10 +479,13 @@ final class Wei_Alipay_Shell {
 				'columns' => 6,
 				'items'   => array(
 					array( 'label' => __( '主网关设置', 'wei-alipay' ), 'href' => $main_url, 'icon_html' => Wenpai_Admin_Icons::svg( 'settings' ), 'state' => $main_ready ? 'ok' : '' ),
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					array( 'label' => __( '当面付配置', 'wei-alipay' ), 'href' => admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay_facetopay' ), 'icon_html' => Wenpai_Admin_Icons::svg( 'flash' ), 'state' => 'yes' === ( $enabled_map['f2f'] ?? 'no' ) ? 'ok' : '' ),
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					array( 'label' => __( '花呗分期', 'wei-alipay' ), 'href' => admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay_installment' ), 'icon_html' => Wenpai_Admin_Icons::svg( 'sparkle' ), 'state' => 'yes' === ( $enabled_map['huabei'] ?? 'no' ) ? 'ok' : '' ),
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					array( 'label' => __( '条码付', 'wei-alipay' ), 'href' => admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay_barcode' ), 'icon_html' => Wenpai_Admin_Icons::svg( 'search' ), 'state' => 'yes' === ( $enabled_map['barcode'] ?? 'no' ) ? 'ok' : '' ),
-					array( 'label' => __( '拉取对账单', 'wei-alipay' ), 'href' => admin_url( 'admin.php?page=wei-alipay-reconcile-pro' ), 'icon_html' => Wenpai_Admin_Icons::svg( 'download' ) ),
+					array( 'label' => __( '拉取对账单', 'wei-alipay' ), 'href' => Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro' ), 'icon_html' => Wenpai_Admin_Icons::svg( 'download' ) ),
 					array( 'label' => __( '薇晓朵账户', 'wei-alipay' ), 'href' => $account_url, 'icon_html' => Wenpai_Admin_Icons::svg( 'user' ), 'state' => $connected ? 'ok' : '' ),
 				),
 			)
@@ -516,7 +540,8 @@ final class Wei_Alipay_Shell {
 		$connected    = 'connected' === ( $account['status'] ?? '' );
 		$enabled      = (array) ( $ctx['enabled'] ?? array() );
 		$registry     = Wei_Alipay_Features::registry();
-		$account_url  = admin_url( 'admin.php?page=wei-alipay&view=account' );
+		$account_url  = Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) );
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		$main_url     = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=alipay' );
 		$has_latched  = ! $connected && (
 			'yes' === ( $enabled['f2f'] ?? 'no' ) ||
@@ -580,12 +605,13 @@ final class Wei_Alipay_Shell {
 			$feat       = $registry[ $key ];
 			$is_on      = 'yes' === ( $enabled[ $key ] ?? 'no' );
 			$can_toggle = $connected;
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$cfg_url    = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . rawurlencode( (string) $feat['settings_section'] ) );
 			$foot_meta  = $is_on
 				? ( $connected ? __( '已开启', 'wei-alipay' ) : __( '运行中 · 选项已锁定', 'wei-alipay' ) )
 				: ( $connected ? __( '未开启', 'wei-alipay' ) : __( '连接后可启用', 'wei-alipay' ) );
 			$foot_href  = $connected ? ( $is_on ? $cfg_url : '' ) : $account_url;
-			$foot_label = $connected ? ( $is_on ? __( '前往配置', 'wei-alipay' ) : '' ) : ( $is_on ? __( '重连后修改', 'wei-alipay' ) : __( '去连接', 'wei-alipay' ) );
+			$foot_label = $connected ? ( $is_on ? __( '打开配置', 'wei-alipay' ) : '' ) : ( $is_on ? __( '重连后修改', 'wei-alipay' ) : __( '去连接', 'wei-alipay' ) );
 			self::render_payment_card(
 				(string) $feat['name'],
 				(string) $feat['description'],
@@ -630,8 +656,9 @@ final class Wei_Alipay_Shell {
 				echo '<span class="' . esc_attr( $pill_cls ) . '">' . esc_html( $pill_text ) . '</span>';
 			} else {
 				if ( $is_on && $connected && ! empty( $feat['settings_section'] ) ) {
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					$cfg = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . rawurlencode( (string) $feat['settings_section'] ) );
-					echo '<a class="btn btn-ghost" href="' . esc_url( $cfg ) . '">' . esc_html__( '前往配置', 'wei-alipay' ) . '</a>';
+					echo '<a class="btn btn-ghost" href="' . esc_url( $cfg ) . '">' . esc_html__( '打开配置', 'wei-alipay' ) . '</a>';
 				}
 				if ( $connected || $is_on ) {
 					echo self::switch_html( 'features[]', $key, (string) $feat['name'], $is_on, ! $connected ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside switch_html.
@@ -677,6 +704,7 @@ final class Wei_Alipay_Shell {
 			}
 			$feat  = $registry[ $key ];
 			$is_on = 'yes' === ( $enabled[ $key ] ?? 'no' );
+			// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 			$url   = admin_url( 'admin.php?page=' . rawurlencode( (string) $feat['page'] ) );
 			echo '<div class="simple-row">';
 			echo '<span class="tile">' . Wenpai_Admin_Icons::svg( $meta[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG icon from kit.
@@ -748,7 +776,7 @@ final class Wei_Alipay_Shell {
 			echo '</div>';
 		} else {
 			echo '<div><div class="t">' . esc_html__( '尚未连接薇晓朵账户', 'wei-alipay' ) . '</div>';
-			echo '<div class="d">' . esc_html__( '前往 account.weixiaoduo.com 登录确认即可完成本站认证，无需手动复制密钥。', 'wei-alipay' ) . '</div></div>';
+			echo '<div class="d">' . esc_html__( '在 account.weixiaoduo.com 登录确认即可完成本站认证，无需手动复制密钥。', 'wei-alipay' ) . '</div></div>';
 			echo '<div class="r"><a class="btn btn-primary" href="' . esc_url( (string) ( $account['connect_url'] ?? Wei_Alipay_Account_Client::connect_action_url() ) ) . '">' . esc_html__( '连接薇晓朵账户', 'wei-alipay' ) . '</a></div>';
 		}
 		echo '</div>';
@@ -793,7 +821,7 @@ final class Wei_Alipay_Shell {
 					'name'    => 'confirm_disconnect',
 					'id'      => 'wei-alipay-confirm-disconnect',
 					'text_id' => 'wei-alipay-confirm-disconnect-text',
-					'label'   => __( '我已知晓：断开不会停掉已启用的支付方式，但会锁定扩展方式的开关与参数修改。', 'wei-alipay' ),
+					'label'   => __( '确认了解：断开不会停掉已启用的支付方式，但会锁定扩展方式的开关与参数修改。', 'wei-alipay' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside Wenpai_Admin_UI::gate_html().
 			echo '<div class="wenpai-fold__foot"><button type="submit" class="btn btn-danger" aria-describedby="wei-alipay-confirm-disconnect-text">' . esc_html__( '确认断开此站点连接', 'wei-alipay' ) . '</button></div>';
@@ -836,6 +864,29 @@ final class Wei_Alipay_Shell {
 			)
 		);
 		Wenpai_Admin_UI::card_close();
+
+		Wenpai_Admin_UI::affiliated_plugins(
+			array(
+				'current' => 'wei-alipay',
+				'only'    => array( 'wp-china-yes', 'wei-account', 'wei-wechat', 'wei-payments' ),
+			)
+		);
+	}
+
+	/**
+	 * Build an admin URL for a Wei Alipay page via Wenpai_Admin_Menu::url().
+	 *
+	 * @param string $page Page slug.
+	 * @param array  $args Optional query args.
+	 * @return string
+	 */
+	public static function page_url( $page, array $args = array() ) {
+		if ( class_exists( 'Wenpai_Admin_Menu' ) ) {
+			return Wenpai_Admin_Menu::url( (string) $page, $args );
+		}
+		$query = array_merge( array( 'page' => sanitize_key( (string) $page ) ), $args );
+		// wenpai-lint-disable-next-line -- fallback when kit menu class is not loaded
+		return add_query_arg( $query, admin_url( 'admin.php' ) );
 	}
 
 	/**
@@ -929,31 +980,31 @@ final class Wei_Alipay_Shell {
 			array(
 				'id'        => 'overview',
 				'label'     => __( '概览', 'wei-alipay' ),
-				'url'       => admin_url( 'admin.php?page=wei-alipay&view=overview' ),
+				'url'       => Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'overview' ) ),
 				'icon_html' => Wenpai_Admin_Icons::svg( 'overview' ),
 			),
 			array(
 				'id'        => 'payments',
 				'label'     => __( '支付方式', 'wei-alipay' ),
-				'url'       => admin_url( 'admin.php?page=wei-alipay&view=payments' ),
+				'url'       => Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'payments' ) ),
 				'icon_html' => Wenpai_Admin_Icons::svg( 'flash' ),
 			),
 			array(
 				'id'        => 'reconcile',
 				'label'     => __( '对账', 'wei-alipay' ),
-				'url'       => admin_url( 'admin.php?page=wei-alipay-reconcile-pro' ),
+				'url'       => Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro' ),
 				'icon_html' => Wenpai_Admin_Icons::svg( 'search' ),
 			),
 			array(
 				'id'        => 'webhooks',
 				'label'     => __( '回调日志', 'wei-alipay' ),
-				'url'       => admin_url( 'admin.php?page=wei-alipay-webhooks' ),
+				'url'       => Wei_Alipay_Shell::page_url( 'wei-alipay-webhooks' ),
 				'icon_html' => Wenpai_Admin_Icons::svg( 'refresh' ),
 			),
 			array(
 				'id'        => 'account',
 				'label'     => __( '账户', 'wei-alipay' ),
-				'url'       => admin_url( 'admin.php?page=wei-alipay&view=account' ),
+				'url'       => Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'account' ) ),
 				'icon_html' => Wenpai_Admin_Icons::svg( 'user' ),
 			),
 		);

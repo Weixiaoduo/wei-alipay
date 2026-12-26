@@ -97,6 +97,7 @@ class Wei_Alipay_Admin_UI {
 	 * @param string $active Active section key.
 	 */
 	public static function profit_sharing_tabs( $active ) {
+		// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 		$admin = admin_url( 'admin.php' );
 		self::tabs(
 			array(

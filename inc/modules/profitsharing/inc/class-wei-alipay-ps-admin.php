@@ -146,7 +146,7 @@ class Wei_Alipay_PS_Admin {
                 }
                 if ( ! empty( $qres['hint'] ) ) {
                     $help = 'https://weixiaoduo.com/help/alipay-profitsharing-errors';
-                    echo '<p class="description">' . esc_html__( 'Hint:', 'wei-alipay' ) . ' ' . esc_html( (string) $qres['hint'] ) . ' <a href="' . esc_url( $help ) . '" target="_blank" rel="noopener">' . esc_html__( 'Help', 'wei-alipay' ) . '</a></p>';
+                    echo '<p class="description">' . esc_html__( 'Hint:', 'wei-alipay' ) . ' ' . esc_html( (string) $qres['hint'] ) . ' <a href="' . esc_url( $help ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Help', 'wei-alipay' ) . '</a></p>';
                 }
                 echo '</ul></div>';
             }

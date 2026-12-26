@@ -96,7 +96,7 @@ add_action( 'admin_post_woo_alipay_ps_save_settings', function() {
 
     update_option( 'woo_alipay_ps_settings', $settings, false );
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '设置已保存。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing' ) );
     exit;
 } );
 
@@ -114,7 +114,7 @@ add_action( 'admin_post_woo_alipay_ps_receivers_upsert', function() {
 
     if ( empty( $identity ) || empty( $label ) ) {
         set_transient( 'woo_alipay_ps_notice', array( 'error' => __( '请填写标签与账号。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=receivers' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'receivers' ) ) );
         exit;
     }
 
@@ -134,7 +134,7 @@ add_action( 'admin_post_woo_alipay_ps_receivers_upsert', function() {
 
     update_option( 'woo_alipay_ps_receivers', $list, false );
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '收款方已保存。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=receivers' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'receivers' ) ) );
     exit;
 } );
 
@@ -149,7 +149,7 @@ add_action( 'admin_post_woo_alipay_ps_receivers_delete', function() {
     if ( isset( $list[ $id ] ) ) { unset( $list[ $id ] ); }
     update_option( 'woo_alipay_ps_receivers', $list, false );
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '收款方已删除。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=receivers' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'receivers' ) ) );
     exit;
 } );
 
@@ -178,7 +178,7 @@ add_action( 'admin_post_woo_alipay_ps_rules_save', function() {
         update_option( 'woo_alipay_ps_rules', $rules, false );
         set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '规则已保存。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
     }
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
     exit;
 } );
 
@@ -195,7 +195,7 @@ add_action( 'admin_post_woo_alipay_ps_category_rule_add', function() {
 
     if ( empty( $cat_id ) || empty( $receiver_id ) || $percent <= 0 ) {
         set_transient( 'woo_alipay_ps_notice', array( 'error' => __( '请填写类目、收款方与比例。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
         exit;
     }
 
@@ -211,7 +211,7 @@ add_action( 'admin_post_woo_alipay_ps_category_rule_add', function() {
     }
     if ( $sum + $percent > 100.0001 ) {
         set_transient( 'woo_alipay_ps_notice', array( 'error' => __( '该类目下的分账比例累计超过 100%，请调整。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
         exit;
     }
 
@@ -219,7 +219,7 @@ add_action( 'admin_post_woo_alipay_ps_category_rule_add', function() {
     update_option( 'woo_alipay_ps_rules', $rules, false );
 
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '类目规则已添加。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
     exit;
 } );
 
@@ -241,7 +241,7 @@ add_action( 'admin_post_woo_alipay_ps_product_rule_add', function() {
 
     if ( empty( $product_id ) || empty( $receiver_id ) || $percent <= 0 ) {
         set_transient( 'woo_alipay_ps_notice', array( 'error' => __( '请填写商品、收款方与比例。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
         exit;
     }
 
@@ -254,7 +254,7 @@ add_action( 'admin_post_woo_alipay_ps_product_rule_add', function() {
     foreach ( $rules['product'][ $product_id ] as $r ) { $sum += (float) ( $r['percent'] ?? 0 ); }
     if ( $sum + $percent > 100.0001 ) {
         set_transient( 'woo_alipay_ps_notice', array( 'error' => __( '该商品下的分账比例累计超过 100%，请调整。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
         exit;
     }
 
@@ -262,7 +262,7 @@ add_action( 'admin_post_woo_alipay_ps_product_rule_add', function() {
     update_option( 'woo_alipay_ps_rules', $rules, false );
 
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '商品规则已添加。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
     exit;
 } );
 
@@ -286,7 +286,7 @@ add_action( 'admin_post_woo_alipay_ps_product_rule_delete', function() {
     update_option( 'woo_alipay_ps_rules', $rules, false );
 
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '商品规则已删除。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
     exit;
 } );
 
@@ -310,7 +310,7 @@ add_action( 'admin_post_woo_alipay_ps_category_rule_delete', function() {
     update_option( 'woo_alipay_ps_rules', $rules, false );
 
     set_transient( 'woo_alipay_ps_notice', array( 'success' => __( '类目规则已删除。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=rules' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'rules' ) ) );
     exit;
 } );
 
@@ -357,6 +357,7 @@ add_action( 'admin_post_woo_alipay_ps_settle_order', function() {
         }
     }
 
+    // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
     $redirect_order = wc_get_order( $order_id ); wp_safe_redirect( $redirect_order instanceof WC_Order ? $redirect_order->get_edit_order_url() : admin_url( 'admin.php?page=wc-orders' ) );
     exit;
 } );
@@ -470,6 +471,7 @@ add_action( 'admin_post_woo_alipay_ps_compensate_from_suggestion', function() {
     if ( ! $order || $key < 0 ) { wp_safe_redirect( admin_url( 'edit.php?post_type=shop_order' ) ); exit; }
 
     $sugs = (array) $order->get_meta( '_alipay_ps_suggestions', true );
+    // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
     if ( ! isset( $sugs[ $key ] ) ) { $redirect_order = wc_get_order( $order_id ); wp_safe_redirect( $redirect_order instanceof WC_Order ? $redirect_order->get_edit_order_url() : admin_url( 'admin.php?page=wc-orders' ) ); exit; }
     $s = $sugs[ $key ];
 
@@ -499,6 +501,7 @@ add_action( 'admin_post_woo_alipay_ps_compensate_from_suggestion', function() {
             Wei_Alipay_PS_Service::schedule_as_job( $order_id, 'confirm', max( 30, (int) ( Wei_Alipay_PS_Service::settings()['confirm_interval'] ?? 60 ) ) );
         }
     }
+    // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
     $redirect_order = wc_get_order( $order_id ); wp_safe_redirect( $redirect_order instanceof WC_Order ? $redirect_order->get_edit_order_url() : admin_url( 'admin.php?page=wc-orders' ) );
     exit;
 } );
@@ -539,7 +542,7 @@ add_action( 'admin_post_woo_alipay_ps_jobs_clear', function() {
         }
         update_option( 'woo_alipay_ps_jobs', $jobs, false );
     }
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-jobs' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-jobs' ) );
     exit;
 } );
 
@@ -561,7 +564,7 @@ add_action( 'admin_post_woo_alipay_ps_jobs_clear_old_failed', function() {
         }
         update_option( 'woo_alipay_ps_jobs', $jobs, false );
     }
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-jobs' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-jobs' ) );
     exit;
 } );
 
@@ -688,6 +691,7 @@ add_action( 'admin_post_woo_alipay_ps_settle_order_new_round', function() {
         }
     }
 
+    // wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
     $redirect_order = wc_get_order( $order_id ); wp_safe_redirect( $redirect_order instanceof WC_Order ? $redirect_order->get_edit_order_url() : admin_url( 'admin.php?page=wc-orders' ) );
     exit;
 } );
@@ -713,6 +717,6 @@ add_action( 'admin_post_woo_alipay_ps_query', function() {
         set_transient( 'woo_alipay_ps_query_result', $res, 10 * MINUTE_IN_SECONDS );
     }
 
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-profitsharing&view=query' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-profitsharing', array( 'view' => 'query' ) ) );
     exit;
 } );

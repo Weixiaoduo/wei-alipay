@@ -69,7 +69,7 @@ class WC_Alipay_Installment extends WC_Payment_Gateway
     {
         echo '<h3>' . esc_html__('支付宝花呗分期', 'wei-alipay');
         if ( function_exists( 'wc_back_link' ) ) {
-            wc_back_link( __( 'Return to Wei Alipay', 'wei-alipay' ), admin_url( 'admin.php?page=wei-alipay&view=payments' ) );
+            wc_back_link( __( 'Return to Wei Alipay', 'wei-alipay' ), Wei_Alipay_Shell::page_url( 'wei-alipay', array( 'view' => 'payments' ) ) );
         }
         echo '</h3>';
         echo '<p>' . esc_html__('为支付宝花呗分期提供优化的结账体验。', 'wei-alipay') . '</p>';
@@ -214,7 +214,7 @@ class WC_Alipay_Installment extends WC_Payment_Gateway
                 'description' => __('当订单金额低于最小分期金额时，在结账区块中隐藏支付方式或显示提示。', 'wei-alipay'),
                 'default' => 'hide',
                 'options' => array(
-                    'hide' => __('隐藏（推荐）', 'wei-alipay'),
+                    'hide' => __('隐藏', 'wei-alipay'),
                     'show' => __('显示提示', 'wei-alipay'),
                 ),
                 'desc_tip' => true,

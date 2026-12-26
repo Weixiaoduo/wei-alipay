@@ -72,16 +72,20 @@ jQuery( function ( $ ) {
 	$( document ).on( 'click', '[data-wei-copy]', function () {
 		var button = this;
 		var target = document.querySelector( button.dataset.weiCopy );
+		var showCopyStatus = function ( label ) {
+			var original = button.dataset.weiOriginalLabel || button.textContent;
+			button.dataset.weiOriginalLabel = original;
+			button.textContent = label;
+			window.setTimeout( function () { button.textContent = original; }, 1800 );
+		};
 		if ( ! target || ! navigator.clipboard ) {
-			window.alert( WooAlipay.copy_failed ); // eslint-disable-line no-alert
+			showCopyStatus( WooAlipay.copy_failed );
 			return;
 		}
 		navigator.clipboard.writeText( target.textContent ).then( function () {
-			var original = button.textContent;
-			button.textContent = WooAlipay.copied;
-			window.setTimeout( function () { button.textContent = original; }, 1500 );
+			showCopyStatus( WooAlipay.copied );
 		} ).catch( function () {
-			window.alert( WooAlipay.copy_failed ); // eslint-disable-line no-alert
+			showCopyStatus( WooAlipay.copy_failed );
 		} );
 	} );
 } );

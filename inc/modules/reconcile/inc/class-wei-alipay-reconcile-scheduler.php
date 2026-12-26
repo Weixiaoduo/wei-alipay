@@ -363,7 +363,7 @@ final class Wei_Alipay_Reconcile_Scheduler {
 			$subject = sprintf( __( '[%1$s] 支付宝日对账差异提醒（%2$s：金额差 %3$d / 未匹配 %4$d）', 'wei-alipay' ), $site, $date, (int) $entry['mismatched'], (int) $entry['unmatched'] );
 			$body    = sprintf(
 				/* translators: 1: date, 2: type, 3: total, 4: matched, 5: mismatched, 6: unmatched */
-				__( "支付宝自动日对账已完成，检测到待复核差异：\n账单日期：%1\$s\n账单类型：%2\$s\n总行数：%3\$d\n匹配：%4\$d\n金额差异：%5\$d\n未匹配：%6\$d\n\n本邮件仅含统计摘要，不含买家信息或账单链接。请前往后台「Wei Alipay → 对账」拉取明细复核。", 'wei-alipay' ),
+				__( "支付宝自动日对账已完成，检测到待复核差异：\n账单日期：%1\$s\n账单类型：%2\$s\n总行数：%3\$d\n匹配：%4\$d\n金额差异：%5\$d\n未匹配：%6\$d\n\n本邮件仅含统计摘要，不含买家信息或账单链接。请在后台「Wei Alipay → 对账」拉取明细复核。", 'wei-alipay' ),
 				$date,
 				(string) $entry['bill_type'],
 				(int) $entry['total_rows'],
@@ -403,6 +403,7 @@ final class Wei_Alipay_Reconcile_Scheduler {
 					'page'             => 'wei-alipay-reconcile-pro',
 					'schedule-updated' => '1',
 				),
+				// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 				admin_url( 'admin.php' )
 			)
 		);

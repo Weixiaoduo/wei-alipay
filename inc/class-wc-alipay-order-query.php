@@ -259,7 +259,10 @@ class WC_Alipay_Order_Query {
 		$result = $this->query_single_order_status( $order );
 
 		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+			if ( method_exists( $this, 'log' ) ) {
+				$this->log( 'Order query failed for order #' . $order_id . ': ' . $result->get_error_message(), 'error' );
+			}
+			wp_send_json_error( array( 'message' => __( '暂时无法查询支付宝订单状态，请稍后重试。', 'wei-alipay' ) ) );
 		}
 
 		if ( true === $result ) {

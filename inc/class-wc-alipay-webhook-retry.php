@@ -356,7 +356,7 @@ class WC_Alipay_Webhook_Retry {
 				$this->log( 'Webhook retry successful for order #' . $webhook->order_id );
 				return true;
 			} elseif ( is_wp_error( $result ) ) {
-				$this->update_webhook_status( $webhook->out_trade_no, 'failed', $result->get_error_message() );
+				$this->update_webhook_status( $webhook->out_trade_no, 'failed', __( '订单状态查询失败，请查看插件日志。', 'wei-alipay' ) );
 				$this->log( 'Webhook retry failed for order #' . $webhook->order_id . ': ' . $result->get_error_message(), 'error' );
 				return false;
 			}
@@ -494,9 +494,12 @@ class WC_Alipay_Webhook_Retry {
 			<input type="hidden" name="action" value="retry_selected" />
 			<div class="wei-alipay-filter-bar">
 				<div class="seg" role="navigation" aria-label="<?php echo esc_attr__( '回调状态筛选', 'wei-alipay' ); ?>">
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wei-alipay-webhooks' ) ); ?>" class="<?php echo 'all' === $current_status ? 'on' : ''; ?>"><?php printf( esc_html__( '全部 (%s)', 'wei-alipay' ), esc_html( number_format_i18n( $total ) ) ); ?></a>
+					<a href="<?php echo esc_url( Wei_Alipay_Shell::page_url( 'wei-alipay-webhooks' ) ); ?>" class="<?php echo 'all' === $current_status ? 'on' : ''; ?>"><?php printf( esc_html__( '全部 (%s)', 'wei-alipay' ), esc_html( number_format_i18n( $total ) ) ); ?></a>
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wei-alipay-webhooks&status=pending' ) ); ?>" class="<?php echo 'pending' === $current_status ? 'on' : ''; ?>"><?php printf( esc_html__( '待处理 (%s)', 'wei-alipay' ), esc_html( number_format_i18n( $pending ) ) ); ?></a>
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wei-alipay-webhooks&status=success' ) ); ?>" class="<?php echo 'success' === $current_status ? 'on' : ''; ?>"><?php printf( esc_html__( '已确认 (%s)', 'wei-alipay' ), esc_html( number_format_i18n( $success ) ) ); ?></a>
+					// wenpai-lint-disable-next-line -- WooCommerce/submenu admin.php route
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wei-alipay-webhooks&status=failed' ) ); ?>" class="<?php echo 'failed' === $current_status ? 'on' : ''; ?>"><?php printf( esc_html__( '失败 (%s)', 'wei-alipay' ), esc_html( number_format_i18n( $failed ) ) ); ?></a>
 				</div>
 				<button type="submit" class="btn btn-secondary" data-wei-confirm="<?php echo esc_attr__( 'Retry the selected webhook records now?', 'wei-alipay' ); ?>"><?php esc_html_e( '重试所选', 'wei-alipay' ); ?></button>
@@ -549,10 +552,10 @@ class WC_Alipay_Webhook_Retry {
 								<td>
 									<?php if ( 'failed' === $webhook->status && $webhook->retry_count < self::MAX_RETRIES ) : ?>
 										<button type="button" class="btn btn-secondary wei-alipay-retry-webhook" data-webhook-id="<?php echo esc_attr( $webhook->id ); ?>">
-											<?php esc_html_e( '立即重试', 'wei-alipay' ); ?>
+											<?php esc_html_e( '重试投递', 'wei-alipay' ); ?>
 										</button>
 									<?php else : ?>
-										<span class="card-sub"><?php echo esc_html( $webhook->last_error ? substr( $webhook->last_error, 0, 40 ) : '—' ); ?></span>
+										<span class="card-sub"><?php echo esc_html( $webhook->last_error ? ( function_exists( 'mb_strimwidth' ) ? mb_strimwidth( (string) $webhook->last_error, 0, 40, '…', 'UTF-8' ) : wp_html_excerpt( (string) $webhook->last_error, 40, '…' ) ) : '—' ); ?></span>
 									<?php endif; ?>
 								</td>
 							</tr>

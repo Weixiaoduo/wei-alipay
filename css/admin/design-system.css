@@ -4,30 +4,30 @@
 	 * Source: woocommerce/assets/client/admin/settings-embed/style.css (:root --wpds-* block)
 	 * and woocommerce/assets/client/admin/app/style.css layout variables.
 	 */
-	--wei-color-text: var(--wpds-color-foreground-content-neutral, #1e1e1e);
-	--wei-color-text-secondary: var(--wpds-color-foreground-content-neutral-weak, #707070);
-	--wei-color-text-wp: var(--wpds-color-foreground-content-neutral-weak, #707070);
-	--wei-color-text-active: var(--wpds-color-foreground-content-neutral, #070707);
-	--wei-color-surface: var(--wpds-color-background-surface-neutral-strong, #fff);
-	--wei-color-surface-subtle: var(--wpds-color-background-surface-neutral-weak, #f4f4f4);
-	--wei-color-surface-muted: var(--wpds-color-background-surface-neutral, #fcfcfc);
-	--wei-color-page-background: #f0f0f1;
-	--wei-color-surface-hover: var(--wpds-color-background-interactive-neutral-weak-active, #ededed);
-	--wei-color-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
-	--wei-color-border-subtle: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
-	--wei-color-header-divider: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
-	--wei-color-border-strong: var(--wpds-color-stroke-interactive-neutral-disabled, #dbdbdb);
-	--wei-color-accent: var(--wpds-color-foreground-interactive-brand, var(--wp-admin-theme-color, #d93d2e));
-	--wei-color-accent-subtle: var(--wpds-color-background-surface-brand, #ecf0fa);
-	--wei-color-success-text: var(--wpds-color-foreground-content-success, #002900);
-	--wei-color-success-surface: var(--wpds-color-background-surface-success-weak, #ebffed);
-	--wei-color-warning-text: var(--wpds-color-foreground-content-warning, #2e1900);
-	--wei-color-warning-surface: var(--wpds-color-background-surface-warning-weak, #fff7e1);
-	--wei-color-error-text: var(--wpds-color-foreground-content-error, #470000);
-	--wei-color-error-surface: var(--wpds-color-background-surface-error-weak, #fff6f5);
-	--wei-color-error-strong: var(--wpds-color-foreground-interactive-error, #cc1818);
-	--wei-color-info-text: var(--wpds-color-foreground-content-info, #001b4f);
-	--wei-color-info-surface: var(--wpds-color-background-surface-info-weak, #f3f9ff);
+	--wei-color-text: var(--wpds-color-foreground-content-neutral, var(--wenpai-ink));
+	--wei-color-text-secondary: var(--wpds-color-foreground-content-neutral-weak, var(--wenpai-ink-2));
+	--wei-color-text-wp: var(--wpds-color-foreground-content-neutral-weak, var(--wenpai-ink-2));
+	--wei-color-text-active: var(--wpds-color-foreground-content-neutral, var(--wenpai-ink));
+	--wei-color-surface: var(--wpds-color-background-surface-neutral-strong, var(--wenpai-card));
+	--wei-color-surface-subtle: var(--wpds-color-background-surface-neutral-weak, var(--wenpai-surface-soft));
+	--wei-color-surface-muted: var(--wpds-color-background-surface-neutral, var(--wenpai-bg));
+	--wei-color-page-background: var(--wenpai-bg);
+	--wei-color-surface-hover: var(--wpds-color-background-interactive-neutral-weak-active, var(--wenpai-surface-soft));
+	--wei-color-border: var(--wpds-color-stroke-surface-neutral, var(--wenpai-line));
+	--wei-color-border-subtle: var(--wpds-color-stroke-surface-neutral-weak, var(--wenpai-line-soft));
+	--wei-color-header-divider: var(--wpds-color-stroke-surface-neutral, var(--wenpai-line));
+	--wei-color-border-strong: var(--wpds-color-stroke-interactive-neutral-disabled, var(--wenpai-line-strong));
+	--wei-color-accent: var(--wpds-color-foreground-interactive-brand, var(--wp-admin-theme-color, var(--wenpai-accent)));
+	--wei-color-accent-subtle: var(--wpds-color-background-surface-brand, var(--wenpai-accent-soft));
+	--wei-color-success-text: var(--wpds-color-foreground-content-success, var(--wenpai-ok-ink));
+	--wei-color-success-surface: var(--wpds-color-background-surface-success-weak, var(--wenpai-ok-soft));
+	--wei-color-warning-text: var(--wpds-color-foreground-content-warning, var(--wenpai-warn-ink));
+	--wei-color-warning-surface: var(--wpds-color-background-surface-warning-weak, var(--wenpai-warn-soft));
+	--wei-color-error-text: var(--wpds-color-foreground-content-error, var(--wenpai-bad-ink));
+	--wei-color-error-surface: var(--wpds-color-background-surface-error-weak, var(--wenpai-bad-soft));
+	--wei-color-error-strong: var(--wpds-color-foreground-interactive-error, var(--wenpai-bad));
+	--wei-color-info-text: var(--wpds-color-foreground-content-info, var(--wenpai-info-ink));
+	--wei-color-info-surface: var(--wpds-color-background-surface-info-weak, var(--wenpai-info-bg));
 	--wei-font-size-meta: var(--wpds-typography-font-size-xs, 11px);
 	--wei-font-size-label: var(--wpds-typography-font-size-sm, 12px);
 	--wei-font-size-body: var(--wpds-typography-font-size-md, 13px);
@@ -148,7 +148,7 @@ body.toplevel_page_wei-alipay #wpbody-content {
 .wei-alipay-admin .wei-alipay-tabs .nav-tab {
 	float: none;
 	margin: 0;
-	padding: 0 0 10px;
+	padding: 0 0 var(--wenpai-space-2-5);
 	border: 0;
 	background: transparent;
 	color: var(--wei-color-text-secondary);

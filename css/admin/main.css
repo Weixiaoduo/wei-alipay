@@ -25,7 +25,7 @@
 	gap: var(--wei-space-5);
 	margin: var(--wei-space-5) 0;
 	padding: 0 var(--wei-space-2);
-	border-bottom: 1px solid var(--wei-color-border-subtle, #f0f0f0);
+	border-bottom: 1px solid var(--wei-color-border-subtle, var(--wenpai-line-soft));
 }
 
 .wei-alipay-settings-tabs::after {
@@ -35,10 +35,10 @@
 .wei-alipay-settings-tabs .nav-tab {
 	float: none;
 	margin: 0;
-	padding: 0 0 10px;
+	padding: 0 0 var(--wenpai-space-2-5);
 	border: 0;
 	background: transparent;
-	color: var(--wei-color-text-secondary, #707070);
+	color: var(--wei-color-text-secondary, var(--wenpai-ink-2));
 	font-size: var(--wei-font-size-body, 13px);
 	font-weight: var(--wei-font-weight-medium, 500);
 	line-height: var(--wei-line-height-body, 20px);
@@ -48,19 +48,19 @@
 .wei-alipay-settings-tabs .nav-tab:focus {
 	border: 0;
 	background: transparent;
-	color: var(--wei-color-accent, var(--wp-admin-theme-color, #d93d2e));
+	color: var(--wei-color-accent, var(--wp-admin-theme-color, var(--wenpai-accent)));
 	box-shadow: none;
 }
 
 .wei-alipay-settings-tabs .nav-tab:focus-visible {
 	border-radius: var(--wei-radius-small, 2px);
-	box-shadow: var(--wei-focus-ring, 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #d93d2e));
+	box-shadow: var(--wei-focus-ring, 0 0 0 2px var(--wenpai-card), 0 0 0 4px var(--wenpai-accent));
 }
 
 .wei-alipay-settings-tabs .nav-tab[aria-current="location"] {
 	margin-bottom: -1px;
-	border-bottom: 2px solid var(--wei-color-accent, var(--wp-admin-theme-color, #d93d2e));
-	color: var(--wei-color-text-active, #070707);
+	border-bottom: 2px solid var(--wei-color-accent, var(--wp-admin-theme-color, var(--wenpai-accent)));
+	color: var(--wei-color-text-active, var(--wenpai-ink));
 }
 
 .wei-alipay-settings h3[id],

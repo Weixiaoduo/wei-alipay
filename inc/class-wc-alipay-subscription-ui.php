@@ -51,7 +51,7 @@ class WC_Alipay_Subscription_UI {
 
 		echo '<div class="woocommerce-info" style="margin:15px 0">'
 			. '<p>' . esc_html__( '尚未授权支付宝自动续费。授权后，到期将自动从你绑定的支付宝扣款。', 'wei-alipay' ) . '</p>'
-			. '<p><a class="button" href="' . esc_url( $sign_url ) . '">' . esc_html__( '立即授权', 'wei-alipay' ) . '</a></p>'
+			. '<p><a class="button" href="' . esc_url( $sign_url ) . '">' . esc_html__( '授权自动续费', 'wei-alipay' ) . '</a></p>'
 			. '</div>';
 	}
 }

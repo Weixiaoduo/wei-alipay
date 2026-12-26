@@ -42,19 +42,19 @@ add_action( 'admin_post_woo_alipay_reconcile_run', function() {
 
     if ( empty( $date ) ) {
         set_transient( Wei_Alipay_Reconcile_Admin::result_transient_key(), array( 'error' => __( '请选择日期。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-reconcile-pro&view=manual' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro', array( 'view' => 'manual' ) ) );
         exit;
     }
 
     if ( ! class_exists( 'Wei_Alipay_Reconcile_Runner' ) ) {
         set_transient( Wei_Alipay_Reconcile_Admin::result_transient_key(), array( 'error' => __( '对账引擎未加载。', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-reconcile-pro&view=manual' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro', array( 'view' => 'manual' ) ) );
         exit;
     }
 
     $result = Wei_Alipay_Reconcile_Runner::run( $date, $type );
     set_transient( Wei_Alipay_Reconcile_Admin::result_transient_key(), $result, 10 * MINUTE_IN_SECONDS );
 
-    wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-reconcile-pro&view=manual' ) );
+    wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-reconcile-pro', array( 'view' => 'manual' ) ) );
     exit;
 } );

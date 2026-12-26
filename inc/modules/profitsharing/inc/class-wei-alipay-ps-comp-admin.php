@@ -85,7 +85,7 @@ class Wei_Alipay_PS_Comp_Admin {
         $order = $order_id ? wc_get_order( $order_id ) : false;
         if ( ! $order || $amount <= 0 ) {
             set_transient( 'woo_alipay_ps_comp_notice', array( 'error' => __( 'The order or amount is invalid.', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-            wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-compensation' ) );
+            wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-compensation' ) );
             exit;
         }
 
@@ -119,7 +119,7 @@ class Wei_Alipay_PS_Comp_Admin {
         $res = Wei_Alipay_PS_Service::settle_order( $order, $jobs, array( 'reason' => 'manual_comp', 'out_request_no' => $manual_out ) );
         if ( ! empty( $res['error'] ) ) {
             set_transient( 'woo_alipay_ps_comp_notice', array( 'error' => $res['error'] ), 5 * MINUTE_IN_SECONDS );
-            wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-compensation' ) );
+            wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-compensation' ) );
             exit;
         }
 
@@ -142,7 +142,7 @@ class Wei_Alipay_PS_Comp_Admin {
         $order->save();
 
         set_transient( 'woo_alipay_ps_comp_notice', array( 'success' => __( 'The compensation settlement was created and confirmation was scheduled.', 'wei-alipay' ) ), 5 * MINUTE_IN_SECONDS );
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-compensation' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-compensation' ) );
         exit;
     }
 }

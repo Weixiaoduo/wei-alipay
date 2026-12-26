@@ -165,7 +165,7 @@ class Alipay_SDK_Helper
                 'status' => 'bad',
                 'min_days_left' => $min_days,
                 'label' => 'CERT · RSA2',
-                'detail' => function_exists('__') ? __('证书已过期，请立即更新支付宝证书', 'wei-alipay') : 'Certificate expired',
+                'detail' => function_exists('__') ? __('证书已过期，请尽快更新支付宝证书', 'wei-alipay') : 'Certificate expired',
             );
         }
         if (null !== $min_days && $min_days <= 7) {

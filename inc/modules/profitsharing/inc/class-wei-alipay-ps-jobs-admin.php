@@ -37,7 +37,7 @@ class Wei_Alipay_PS_Jobs_Admin {
                 wp_schedule_single_event( time() + 5, 'woo_alipay_ps_process_jobs' );
             }
         }
-        wp_safe_redirect( admin_url( 'admin.php?page=wei-alipay-ps-jobs' ) );
+        wp_safe_redirect( Wei_Alipay_Shell::page_url( 'wei-alipay-ps-jobs' ) );
         exit;
     }
 

@@ -1,12 +1,41 @@
 ( function () {
 	'use strict';
 
+	function armInlineConfirm( trigger ) {
+		if ( '1' === trigger.dataset.weiConfirmArmed ) {
+			delete trigger.dataset.weiConfirmArmed;
+			if ( trigger.dataset.weiConfirmOriginal ) {
+				trigger.textContent = trigger.dataset.weiConfirmOriginal;
+				delete trigger.dataset.weiConfirmOriginal;
+			}
+			return true;
+		}
+		trigger.dataset.weiConfirmArmed = '1';
+		trigger.dataset.weiConfirmOriginal = trigger.textContent || '';
+		var promptText = trigger.dataset.weiConfirm || '';
+		trigger.textContent = promptText ? ( '再次点击确认：' + promptText ) : '再次点击确认执行';
+		trigger.setAttribute( 'aria-live', 'polite' );
+		window.setTimeout( function () {
+			if ( '1' === trigger.dataset.weiConfirmArmed ) {
+				delete trigger.dataset.weiConfirmArmed;
+				if ( trigger.dataset.weiConfirmOriginal ) {
+					trigger.textContent = trigger.dataset.weiConfirmOriginal;
+					delete trigger.dataset.weiConfirmOriginal;
+				}
+			}
+		}, 6000 );
+		return false;
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		var trigger = event.target.closest( '[data-wei-confirm]' );
 		if ( ! trigger ) {
 			return;
 		}
-		if ( ! window.confirm( trigger.dataset.weiConfirm ) ) { // eslint-disable-line no-alert
+		if ( trigger.hasAttribute( 'data-wenpai-confirm' ) ) {
+			return;
+		}
+		if ( ! armInlineConfirm( trigger ) ) {
 			event.preventDefault();
 		} else if ( trigger.form ) {
 			trigger.form.dataset.weiConfirmed = '1';
@@ -20,8 +49,10 @@
 			delete form.dataset.weiConfirmed;
 			return;
 		}
-		if ( trigger && trigger.matches( '[data-wei-confirm]' ) && ! window.confirm( trigger.dataset.weiConfirm ) ) { // eslint-disable-line no-alert
-			event.preventDefault();
+		if ( trigger && trigger.matches( '[data-wei-confirm]' ) && ! trigger.hasAttribute( 'data-wenpai-confirm' ) ) {
+			if ( ! armInlineConfirm( trigger ) ) {
+				event.preventDefault();
+			}
 		}
 	} );
 
